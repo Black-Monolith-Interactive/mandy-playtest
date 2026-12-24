@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MANDY: 1983 Shadow Mountains — Mega Drive Playtest</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23080410'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-size='20' font-family='sans-serif' font-weight='bold' fill='%23db2449'%3EM%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #05020d;
+      --bg-deep: #000024;
+      --panel: rgba(16, 8, 28, 0.88);
+      --panel-solid: #11081e;
+      --border: #3d184a;
+      --border-hot: rgba(219, 36, 73, 0.65);
+      --crimson: #db2449;
+      --crimson-bright: #ff365e;
+      --crimson-glow: rgba(219, 36, 73, 0.42);
+      --magenta: #920049;
+      --amber: #ff9224;
+      --gold: #ffdb6d;
+      --text: #f1e9fa;
+      --muted: #a997be;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Chakra Petch', system-ui, -apple-system, Segoe UI, sans-serif;
+    }
+
+    body {
+      position: relative;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 44px;
+    }
+
+    /* Animated 16-bit Shadow Mountains Plane B parallax horizon */
+    .sky-backdrop {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 448px;
+      z-index: 0;
+      pointer-events: none;
+      background-image: url('./assets/sky_parallax.png');
+      background-repeat: repeat-x;
+      background-position: 0 0;
+      background-size: 1280px 448px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      opacity: 0.58;
+      animation: shadowMountainsPan 90s linear infinite;
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.72) 55%, rgba(0, 0, 0, 0) 100%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.72) 55%, rgba(0, 0, 0, 0) 100%);
+    }
+
+    @keyframes shadowMountainsPan {
+      from { background-position-x: 0; }
+      to   { background-position-x: -1280px; }
+    }
+
+    /* Crimson cosmic nebula vignette + subtle CRT scanlines */
+    .atmosphere {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 75% 45% at 50% 0%, rgba(219, 36, 73, 0.22), transparent 70%),
+        radial-gradient(circle at 12% 85%, rgba(146, 0, 73, 0.16), transparent 45%),
+        radial-gradient(circle at 88% 80%, rgba(36, 0, 109, 0.25), transparent 50%),
+        repeating-linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0) 0px,
+          rgba(0, 0, 0, 0) 2px,
+          rgba(0, 0, 0, 0.14) 2px,
+          rgba(0, 0, 0, 0.14) 4px
+        );
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Top Marquee Header */
+    header {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(219, 36, 73, 0.35);
+    }
+
+    .brand-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 4px;
+    }
+
+    .brand-eyebrow::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--crimson-bright);
+      box-shadow: 0 0 10px var(--crimson-bright);
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-family: 'Cinzel', Georgia, serif;
+      font-weight: 900;
+      font-size: clamp(1.55rem, 3.6vw, 2.3rem);
+      letter-spacing: 0.08em;
+      line-height: 1.05;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #ffffff 0%, #e5d8f0 42%, #ff365e 70%, #920049 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 2px 14px var(--crimson-glow));
+    }
+
+    .subtitle {
+      margin: 5px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    .meta-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: rgba(16, 8, 28, 0.85);
+      border: 1px solid rgba(219, 36, 73, 0.5);
+      color: #ffc2cf;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.74rem;
+      letter-spacing: 0.03em;
+    }
+
+    /* Sega Mega Drive 16-Bit CRT Bezel */
+    .cabinet-bezel {
+      width: 100%;
+      background: linear-gradient(180deg, #1b1326 0%, #0e0916 55%, #160e20 100%);
+      border: 1px solid #482059;
+      border-radius: 16px;
+      padding: 14px 14px 12px;
+      box-shadow:
+        0 26px 70px rgba(0, 0, 0, 0.85),
+        0 0 46px rgba(219, 36, 73, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .bezel-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 4px 10px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #b7a4cb;
+    }
+
+    .bezel-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bezel-badge strong {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .power-led {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #ff8ea5;
+    }
+
+    .power-led::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ff2a55;
+      box-shadow: 0 0 8px #ff2a55, 0 0 14px rgba(255, 42, 85, 0.7);
+    }
+
+    .stage-shell {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #000014;
+      border: 2px solid #2b1238;
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.9);
+    }
+
+    #game {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Keep EmulatorJS start background art razor-sharp pixelated */
+    #game .ejs_start_button_container,
+    #game img {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .bezel-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 4px 0;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .bezel-foot span strong {
+      color: var(--text);
+    }
+
+    /* Info Deck below the CRT */
+    .info-deck {
+      width: 100%;
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 780px) {
+      .info-deck {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.8rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--amber);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card h2::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(255, 146, 36, 0.45), transparent);
+    }
+
+    .controls-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .ctrl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.88rem;
+    }
+
+    .ctrl-row:last-child {
+      border-bottom: none;
+    }
+
+    .ctrl-action {
+      color: var(--text);
+    }
+
+    .md-btn {
+      display: inline-block;
+      margin-left: 5px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: rgba(219, 36, 73, 0.22);
+      border: 1px solid rgba(219, 36, 73, 0.5);
+      color: #ffb4c4;
+      vertical-align: middle;
+    }
+
+    .ctrl-keys {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    kbd {
+      background: linear-gradient(180deg, #2b1844 0%, #1a0d2c 100%);
+      border: 1px solid #5c2d73;
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.76rem;
+      color: #fff;
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+    }
+
+    .note {
+      margin: 12px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Key Art & Playtest Checklist Card */
+    .art-frame {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #522063;
+      background: #000024;
+      margin-bottom: 14px;
+    }
+
+    .art-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .art-frame::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 0, 0, 0.22) 2px,
+        rgba(0, 0, 0, 0.22) 4px
+      );
+    }
+
+    .pitch {
+      margin: 0 0 12px;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: #dfd4ec;
+    }
+
+    .try-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .try-list li {
+      margin-bottom: 4px;
+    }
+
+    .try-list strong {
+      color: #ffd0dc;
+    }
+
+    footer {
+      margin-top: 26px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      text-align: center;
+      opacity: 0.85;
+    }
+  </style>
+</head>
+<body>
+  <div class="sky-backdrop" aria-hidden="true"></div>
+  <div class="atmosphere" aria-hidden="true"></div>
+
+  <div class="page-wrap">
+    <header>
+      <div class="title-group">
+        <div class="brand-eyebrow">Sega Mega Drive / Genesis &middot; 16-Bit Playtest Build</div>
+        <h1>MANDY: 1983 Shadow Mountains</h1>
+        <p class="subtitle">Psychedelic 2.5D Belt-Scrolling Beat-'Em-Up &middot; 320&times;224 NTSC &middot; YM2612 FM Audio</p>
+      </div>
+      <div class="meta-bar">
+        <span class="pill">Pre-Release Playtest &middot; 296aac5</span>
+      </div>
+    </header>
+
+    <section class="cabinet-bezel" aria-label="Mega Drive Web Emulator">
+      <div class="bezel-top">
+        <div class="bezel-badge">
+          <strong>16-BIT</strong>
+          <span>High Definition Graphics &middot; Stereo Sound</span>
+        </div>
+        <div class="power-led">Genesis Plus GX</div>
+      </div>
+
+      <div class="stage-shell">
+        <div id="game"></div>
+      </div>
+
+      <div class="bezel-foot">
+        <span>Click <strong>START GAME</strong> to enable YM2612 audio &amp; input.</span>
+        <span>USB/Bluetooth controllers auto-detected &middot; Use bottom bar for Fullscreen / CRT Shaders.</span>
+      </div>
+    </section>
+
+    <section class="info-deck">
+      <div class="card" aria-label="Controls">
+        <h2>Move List &amp; Controls</h2>
+        <div class="controls-list">
+          <div class="ctrl-row">
+            <span class="ctrl-action">Move / Double-tap to Sprint</span>
+            <span class="ctrl-keys"><kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd></span>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-action">4-Hit Combo / Axe / Grapple Knee <span class="md-btn">B</span></span>
+            <span class="ctrl-keys"><kbd>X</kbd></span>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-action">Jump / Mid-Air Kick <span class="md-btn">C</span></span>
+            <span class="ctrl-keys"><kbd>C</kbd></span>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-action">Special: Cyclone / Fwd+Lunge <span class="md-btn">A</span></span>
+            <span class="ctrl-keys"><kbd>Z</kbd></span>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-action">Back-Attack / Crowd Clear <span class="md-btn">B+C</span></span>
+            <span class="ctrl-keys"><kbd>X</kbd>+<kbd>C</kbd></span>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-action">Crimson Overdrive at 100% Rage <span class="md-btn">A+B</span></span>
+            <span class="ctrl-keys"><kbd>Z</kbd>+<kbd>X</kbd></span>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-action">Suplex Throw (while grappling)</span>
+            <span class="ctrl-keys"><kbd>Back</kbd>+<kbd>X</kbd></span>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-action">Start / Pause / Continue <span class="md-btn">START</span></span>
+            <span class="ctrl-keys"><kbd>Enter</kbd></span>
+          </div>
+        </div>
+        <p class="note">
+          Need different keys? Click the gamepad icon on the bottom emulator bar to remap anytime.
+        </p>
+      </div>
+
+      <div class="card" aria-label="About this Playtest">
+        <h2>Shadow Mountains, 1983</h2>
+        <div class="art-frame">
+          <img src="./assets/key_art.png" alt="Red Miller wielding his forged battle-axe beside the burning lakeside cabin" />
+        </div>
+        <p class="pitch">
+          Armed with his forged battle-axe, Red Miller tears across the Shadow Mountains to hunt down the Children of the New Dawn and the Black Skulls.
+        </p>
+        <ul class="try-list">
+          <li><strong>Combat feel:</strong> Try the 4-hit combo, grapple knee &rarr; suplex throw, and jump-kick.</li>
+          <li><strong>Rage meter:</strong> Fill to 100% and press <strong>Z+X</strong> for Crimson Overdrive chainsaw mode.</li>
+          <li><strong>Feedback welcome:</strong> Hit feel, pacing, enemy difficulty, music mix, or any visual glitches.</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>
+      Updated 2026-12-24 21:10 UTC &middot; Black Monolith Interactive &middot; Built with Mega Drive Studio &amp; SGDK 2.11
+    </footer>
+  </div>
+
+  <script>
+    window.EJS_player = '#game';
+    window.EJS_core = 'segaMD';
+    window.EJS_gameName = 'MANDY: 1983 Shadow Mountains';
+    window.EJS_gameUrl = './mandy.bin?v=b6714554cf';
+    window.EJS_backgroundImage = new URL('./assets/title.png', window.location.href).href;
+    window.EJS_backgroundBlur = false;
+    window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+    window.EJS_color = '#db2449';
+    window.EJS_startOnLoaded = false;
+    window.EJS_defaultOptions = {
+      shader: 'crt-easymode.glslp',
+    };
+    window.EJS_defaultControls = {
+      0: {
+        0: { value: 'x', value2: 'BUTTON_2' },       // RetroPad B -> Mega Drive B (Attack)
+        1: { value: 'z', value2: 'BUTTON_4' },       // RetroPad Y -> Mega Drive A (Special)
+        3: { value: 'enter', value2: 'START' },      // Start
+        4: { value: 'up arrow', value2: 'DPAD_UP' },
+        5: { value: 'down arrow', value2: 'DPAD_DOWN' },
+        6: { value: 'left arrow', value2: 'DPAD_LEFT' },
+        7: { value: 'right arrow', value2: 'DPAD_RIGHT' },
+        8: { value: 'c', value2: 'BUTTON_1' },       // RetroPad A -> Mega Drive C (Jump)
+      },
+      1: {},
+      2: {},
+      3: {},
+    };
+  </script>
+  <script src="https://cdn.emulatorjs.org/stable/data/loader.js"></script>
+</body>
+</html>
